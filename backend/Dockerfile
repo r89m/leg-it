@@ -1,6 +1,6 @@
 # Built from the repository root, so the image carries config/routes.yaml:
 #   docker build -f backend/Dockerfile .
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 # A fixed uv version, so a new release does not invalidate every layer below.
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
