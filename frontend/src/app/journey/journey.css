@@ -1,0 +1,200 @@
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 16px;
+  border: 2px solid var(--go);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.card.cancelled {
+  border-color: var(--stop);
+}
+
+.route {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.headline {
+  margin: -8px 0 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.headline.go {
+  color: var(--go);
+}
+.headline.stop {
+  color: var(--stop);
+}
+.headline.muted {
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+
+.arrival {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.arrival .caption {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.arrival .station {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.when {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.when .time {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.feeders,
+.train {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.feeders ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.feeders li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.feeders li.earlier {
+  border-style: dashed;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.feeders li .time {
+  font-weight: 800;
+}
+.feeders li.planned {
+  border-color: var(--go);
+  color: var(--go);
+}
+.feeders li.spare {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.feeders .platform {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.warning {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stops li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0 5px 22px;
+}
+.stops .dot {
+  position: absolute;
+  left: 3px;
+  top: 0.72em;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--train);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.stops li::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.stops li:first-child::before {
+  top: 0.9em;
+}
+.stops li:last-child::before {
+  bottom: calc(100% - 0.9em);
+}
+.stops li.passed .dot {
+  background: var(--train);
+}
+.stops li.passed .name,
+.stops li.passed .time {
+  color: var(--faint);
+}
+.stops .name {
+  flex: 1;
+}
+.stops .time {
+  font-weight: 700;
+}
+.stops li:first-child .name,
+.stops li:last-child .name {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.demo {
+  margin-top: 24px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+}

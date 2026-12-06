@@ -1,0 +1,131 @@
+:host {
+  display: block;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  grid-template-areas:
+    'leave what arrives'
+    'bar bar bar';
+  gap: 8px 12px;
+  padding: 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.row.best {
+  border-color: var(--go);
+}
+.row.late,
+.row.cancelled {
+  opacity: 0.6;
+}
+
+.leave {
+  grid-area: leave;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--go);
+  text-align: center;
+  line-height: 1.05;
+}
+.leave .label,
+.leave .unit {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.leave .number {
+  font-size: 2.3rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.leave.urgent {
+  color: var(--stop);
+}
+.late .leave,
+.cancelled .leave {
+  color: var(--muted);
+}
+.late .leave .number {
+  font-size: 1.7rem;
+}
+
+.what {
+  grid-area: what;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+}
+.departs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-width: 0;
+}
+.departs .time {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.departs .station {
+  font-weight: 600;
+}
+.summary {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.extras:empty {
+  display: none;
+}
+.best-tag {
+  color: var(--go);
+}
+.no-spare,
+.stale {
+  color: var(--warn);
+}
+
+.arrives {
+  grid-area: arrives;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+  text-align: right;
+}
+.arrives .time {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.arrives .struck {
+  font-size: 0.8rem;
+}
+.arrives .station {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.cancelled .time {
+  text-decoration: line-through;
+}
+
+.bar {
+  grid-area: bar;
+}

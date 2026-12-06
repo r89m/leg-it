@@ -1,0 +1,38 @@
+# devserver runs compose.dev.yaml: https://web-<worktree>.leg-it.dev.localhost
+[project]
+name = "leg-it"
+
+[tasks.test-backend]
+description = "Backend tests"
+cwd = "backend"
+run = "uv run pytest -q"
+
+[tasks.test-frontend]
+description = "Frontend tests"
+cwd = "frontend"
+run = "npx ng test --watch=false"
+
+[tasks.test]
+description = "All tests"
+steps = ["test-backend", "test-frontend"]
+
+[tasks.lint-backend]
+description = "Backend format, lint and type checks"
+cwd = "backend"
+run = ["uv run ruff format --check .", "uv run ruff check .", "uv run mypy"]
+
+[tasks.lint-frontend]
+description = "Frontend format and lint checks"
+cwd = "frontend"
+run = ["npm run format:check", "npx ng lint"]
+
+[tasks.lint]
+description = "All format, lint and type checks"
+steps = ["lint-backend", "lint-frontend"]
+
+[tasks.gen-api]
+description = "After changing the API: rewrite openapi.json and the Angular client from the backend"
+run = [
+    "cd backend && ROUTES_FILE=../config/routes.yaml uv run python -m legit.openapi > ../openapi.json",
+    "cd frontend && npm run api",
+]

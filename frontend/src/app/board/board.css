@@ -1,0 +1,107 @@
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.where {
+  margin: 2px 0 12px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+/* Sits exactly over the rows' timeline bars: same side padding and border as a row. */
+.axis {
+  position: relative;
+  height: 16px;
+  margin: 0 14px;
+  font-size: 0.68rem;
+  color: var(--faint);
+}
+.axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.show-all {
+  display: flex;
+  margin: 12px auto 0;
+}
+
+.other {
+  margin-top: 26px;
+}
+.other h2 {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.other ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.other li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.way {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+}
+.way .label {
+  font-weight: 700;
+}
+.way .difference {
+  font-weight: 700;
+  color: var(--muted);
+  text-align: right;
+}
+.way .detail {
+  grid-column: 1 / -1;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.demo {
+  margin-top: 28px;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.demo a {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 700;
+}
+.demo a.current {
+  border-color: var(--ink);
+  color: var(--ink);
+}

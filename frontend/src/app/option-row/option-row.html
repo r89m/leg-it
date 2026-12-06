@@ -1,0 +1,69 @@
+<a
+  class="row"
+  [class.best]="best()"
+  [class.late]="late()"
+  [class.cancelled]="cancelled()"
+  [routerLink]="link()"
+  queryParamsHandling="preserve"
+  (click)="pin()"
+>
+  <div class="leave" [class.urgent]="urgent()">
+    @if (cancelled()) {
+      <span class="number">–</span>
+    } @else if (late()) {
+      <span class="label">should have left</span>
+      <span class="number">{{ -leaveIn() }}</span>
+      <span class="unit">min ago</span>
+    } @else {
+      <span class="label">{{ urgent() ? 'go now' : 'leave in' }}</span>
+      <span class="number" [class.pulse]="urgent()">{{ leaveIn() }}</span>
+      <span class="unit">min</span>
+    }
+  </div>
+
+  <div class="what">
+    <div class="departs">
+      <span class="time">{{ departs() }}</span>
+      <span class="station">{{ option().first_station_name }}</span>
+    </div>
+    <div class="summary">{{ summary() }}</div>
+    <div class="extras">
+      @if (departsScheduled(); as scheduled) {
+        <span>was {{ scheduled }}</span>
+      }
+      @if (option().platform && !cancelled()) {
+        <span>platform {{ option().platform }}</span>
+      }
+      @if (best()) {
+        <span class="tag best-tag">Best</span>
+      }
+      @if (fallback()) {
+        <span class="tag">Fallback</span>
+      }
+      @if (option().no_spare) {
+        <span class="tag no-spare">No spare</span>
+      } @else if (spare(); as time) {
+        <span>spare {{ time }}</span>
+      }
+      @if (option().changes > 0 && option().if_missed_minutes; as extra) {
+        <span>miss it +{{ extra }} min</span>
+      }
+      @if (option().stale) {
+        <span class="tag stale">Stale</span>
+      }
+    </div>
+  </div>
+
+  <div class="arrives">
+    @if (arrivesScheduled(); as scheduled) {
+      <span class="struck">{{ scheduled }}</span>
+    }
+    <span class="time">{{ arrives() }}</span>
+    <span class="station">{{ option().destination_name }}</span>
+    <span class="pill" [class]="option().status">{{ status() }}</span>
+  </div>
+
+  @if (!cancelled()) {
+    <app-timeline-bar class="bar" [segments]="option().segments" [axis]="axis()" />
+  }
+</a>

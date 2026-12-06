@@ -1,0 +1,40 @@
+# The trips Leg It can plan. Written by hand; the backend refuses to start if this file is wrong.
+# Terms are defined in CONTEXT.md.
+
+stations:
+  WAT: { name: Waterloo }
+  WAE: { name: Waterloo East }
+  CLJ: { name: Clapham Junction, min_connection: 10 }
+  LBG: { name: London Bridge, min_connection: 4 } # one source only: check on a real evening
+  EWW: { name: Ewell West }
+  EPS: { name: Epsom }
+
+trips:
+  - id: home
+    label: Home
+    start_point: Waterloo area
+    walk_minutes: { WAT: 8, WAE: 7 } # placeholders until measured
+    routes:
+      - id: wat-direct
+        label: Waterloo direct
+        legs:
+          - { from: WAT, to: EWW, mode: scheduled }
+      - id: wat-clj
+        label: via Clapham Junction
+        legs:
+          - { from: WAT, to: CLJ, mode: frequent }
+          - { from: CLJ, to: EPS, mode: scheduled, operator: SN } # Southern only
+      - id: wae-lbg
+        label: via London Bridge
+        legs:
+          - { from: WAE, to: LBG, mode: frequent }
+          - { from: LBG, to: EPS, mode: scheduled, operator: SN }
+
+thresholds:
+  horizon_minutes: 90
+  axis_minutes: 70
+  corridor_lookback_minutes: 20
+  corridor_forecast_trains: 3
+  worth_it_minutes: 5
+  max_rows: 6
+  journey_linger_minutes: 10

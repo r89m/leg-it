@@ -1,0 +1,1241 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Leg It",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/options": {
+      "get": {
+        "summary": "Get Options",
+        "description": "Ranked options for a trip, the routes with no row in the main list, and the server's \"now\".",
+        "operationId": "getOptions",
+        "parameters": [
+          {
+            "name": "trip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trip"
+            }
+          },
+          {
+            "name": "scenario",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fake feed only: which made-up day to serve (normal, delays, disrupted).",
+              "title": "Scenario"
+            },
+            "description": "Fake feed only: which made-up day to serve (normal, delays, disrupted)."
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fake feed only: pretend it is this time. HH:MM (London, today) or an ISO date-time.",
+              "title": "At"
+            },
+            "description": "Fake feed only: pretend it is this time. HH:MM (London, today) or an ISO date-time."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/journey": {
+      "get": {
+        "summary": "Get Journey",
+        "description": "Live data for one journey: the anchor train of one route.",
+        "operationId": "getJourney",
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Route"
+            }
+          },
+          {
+            "name": "train",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Train"
+            }
+          },
+          {
+            "name": "trip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trip"
+            }
+          },
+          {
+            "name": "scenario",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fake feed only: which made-up day to serve (normal, delays, disrupted).",
+              "title": "Scenario"
+            },
+            "description": "Fake feed only: which made-up day to serve (normal, delays, disrupted)."
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fake feed only: pretend it is this time. HH:MM (London, today) or an ISO date-time.",
+              "title": "At"
+            },
+            "description": "Fake feed only: pretend it is this time. HH:MM (London, today) or an ISO date-time."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JourneyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "summary": "Get Config",
+        "description": "Stations, trips and routes, for labels.",
+        "operationId": "getConfig",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "summary": "Get Health",
+        "description": "Liveness, and how long ago the feed last answered.",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AxisOut": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "AxisOut"
+      },
+      "ConfigResponse": {
+        "properties": {
+          "stations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Stations"
+          },
+          "trips": {
+            "items": {
+              "$ref": "#/components/schemas/TripOut"
+            },
+            "type": "array",
+            "title": "Trips"
+          },
+          "feed": {
+            "type": "string",
+            "enum": [
+              "fake",
+              "staff"
+            ],
+            "title": "Feed"
+          },
+          "scenarios": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stations",
+          "trips",
+          "feed",
+          "scenarios"
+        ],
+        "title": "ConfigResponse"
+      },
+      "CorridorOut": {
+        "properties": {
+          "leg": {
+            "type": "string",
+            "title": "Leg"
+          },
+          "origin_name": {
+            "type": "string",
+            "title": "Origin Name"
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To Name"
+          },
+          "typical_delay_minutes": {
+            "type": "integer",
+            "title": "Typical Delay Minutes"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/SampleOut"
+            },
+            "type": "array",
+            "title": "Samples"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "leg",
+          "origin_name",
+          "to_name",
+          "typical_delay_minutes",
+          "samples",
+          "stale"
+        ],
+        "title": "CorridorOut"
+      },
+      "FeederOut": {
+        "properties": {
+          "train": {
+            "type": "string",
+            "title": "Train"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "earlier",
+              "planned",
+              "spare"
+            ],
+            "title": "Role"
+          },
+          "scheduled_departure": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled Departure"
+          },
+          "expected_departure": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expected Departure"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          },
+          "arrives": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Arrives"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train",
+          "role",
+          "scheduled_departure",
+          "expected_departure",
+          "platform",
+          "arrives"
+        ],
+        "title": "FeederOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "feed": {
+            "type": "string",
+            "enum": [
+              "fake",
+              "staff"
+            ],
+            "title": "Feed"
+          },
+          "last_success": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success"
+          },
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "feed",
+          "last_success",
+          "age_seconds"
+        ],
+        "title": "HealthResponse"
+      },
+      "JourneyResponse": {
+        "properties": {
+          "now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Now"
+          },
+          "trip": {
+            "type": "string",
+            "title": "Trip"
+          },
+          "route_id": {
+            "type": "string",
+            "title": "Route Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "changes": {
+            "type": "integer",
+            "title": "Changes"
+          },
+          "train": {
+            "type": "string",
+            "title": "Train"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "before",
+              "on_train",
+              "arrived",
+              "cancelled"
+            ],
+            "title": "Phase"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "on_time",
+              "delayed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "delay_minutes": {
+            "type": "integer",
+            "title": "Delay Minutes"
+          },
+          "ended": {
+            "type": "boolean",
+            "title": "Ended"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "fake": {
+            "type": "boolean",
+            "title": "Fake"
+          },
+          "first_station": {
+            "type": "string",
+            "title": "First Station"
+          },
+          "first_station_name": {
+            "type": "string",
+            "title": "First Station Name"
+          },
+          "leave_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leave By"
+          },
+          "leave_in_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leave In Minutes"
+          },
+          "board_station": {
+            "type": "string",
+            "title": "Board Station"
+          },
+          "board_station_name": {
+            "type": "string",
+            "title": "Board Station Name"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          },
+          "scheduled_departure": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled Departure"
+          },
+          "expected_departure": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expected Departure"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "destination_name": {
+            "type": "string",
+            "title": "Destination Name"
+          },
+          "scheduled_arrival": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled Arrival"
+          },
+          "expected_arrival": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expected Arrival"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/StopOut"
+            },
+            "type": "array",
+            "title": "Stops"
+          },
+          "feeders": {
+            "items": {
+              "$ref": "#/components/schemas/FeederOut"
+            },
+            "type": "array",
+            "title": "Feeders"
+          },
+          "no_spare": {
+            "type": "boolean",
+            "title": "No Spare"
+          },
+          "corridor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorridorOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "now",
+          "trip",
+          "route_id",
+          "label",
+          "changes",
+          "train",
+          "phase",
+          "status",
+          "delay_minutes",
+          "ended",
+          "stale",
+          "fake",
+          "first_station",
+          "first_station_name",
+          "leave_by",
+          "leave_in_minutes",
+          "board_station",
+          "board_station_name",
+          "platform",
+          "scheduled_departure",
+          "expected_departure",
+          "destination",
+          "destination_name",
+          "scheduled_arrival",
+          "expected_arrival",
+          "stops",
+          "feeders",
+          "no_spare",
+          "corridor"
+        ],
+        "title": "JourneyResponse"
+      },
+      "LegOut": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "frequent"
+            ],
+            "title": "Mode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "to",
+          "mode"
+        ],
+        "title": "LegOut"
+      },
+      "OptionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "route_id": {
+            "type": "string",
+            "title": "Route Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "changes": {
+            "type": "integer",
+            "title": "Changes"
+          },
+          "in_main": {
+            "type": "boolean",
+            "title": "In Main"
+          },
+          "tags": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "best",
+                "fallback"
+              ]
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "on_time",
+              "delayed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "delay_minutes": {
+            "type": "integer",
+            "title": "Delay Minutes"
+          },
+          "leave_by": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Leave By"
+          },
+          "leave_in_minutes": {
+            "type": "integer",
+            "title": "Leave In Minutes"
+          },
+          "catchable": {
+            "type": "boolean",
+            "title": "Catchable"
+          },
+          "first_station": {
+            "type": "string",
+            "title": "First Station"
+          },
+          "first_station_name": {
+            "type": "string",
+            "title": "First Station Name"
+          },
+          "scheduled_departure": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled Departure"
+          },
+          "expected_departure": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expected Departure"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "destination_name": {
+            "type": "string",
+            "title": "Destination Name"
+          },
+          "scheduled_arrival": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled Arrival"
+          },
+          "expected_arrival": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expected Arrival"
+          },
+          "train": {
+            "type": "string",
+            "title": "Train"
+          },
+          "anchor_station": {
+            "type": "string",
+            "title": "Anchor Station"
+          },
+          "anchor_station_name": {
+            "type": "string",
+            "title": "Anchor Station Name"
+          },
+          "anchor_departure": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Anchor Departure"
+          },
+          "no_spare": {
+            "type": "boolean",
+            "title": "No Spare"
+          },
+          "planned_feeder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeederOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spare_feeder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeederOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "if_missed_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "If Missed Minutes"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentOut"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "corridor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorridorOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "route_id",
+          "label",
+          "changes",
+          "in_main",
+          "tags",
+          "stale",
+          "status",
+          "delay_minutes",
+          "leave_by",
+          "leave_in_minutes",
+          "catchable",
+          "first_station",
+          "first_station_name",
+          "scheduled_departure",
+          "expected_departure",
+          "platform",
+          "destination",
+          "destination_name",
+          "scheduled_arrival",
+          "expected_arrival",
+          "train",
+          "anchor_station",
+          "anchor_station_name",
+          "anchor_departure",
+          "no_spare",
+          "planned_feeder",
+          "spare_feeder",
+          "if_missed_minutes",
+          "segments",
+          "corridor"
+        ],
+        "title": "OptionOut"
+      },
+      "OptionsResponse": {
+        "properties": {
+          "now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Now"
+          },
+          "trip": {
+            "type": "string",
+            "title": "Trip"
+          },
+          "trip_label": {
+            "type": "string",
+            "title": "Trip Label"
+          },
+          "start_point": {
+            "type": "string",
+            "title": "Start Point"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "fake": {
+            "type": "boolean",
+            "title": "Fake"
+          },
+          "axis": {
+            "$ref": "#/components/schemas/AxisOut"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "other_ways": {
+            "items": {
+              "$ref": "#/components/schemas/OtherWayOut"
+            },
+            "type": "array",
+            "title": "Other Ways"
+          }
+        },
+        "type": "object",
+        "required": [
+          "now",
+          "trip",
+          "trip_label",
+          "start_point",
+          "stale",
+          "fake",
+          "axis",
+          "options",
+          "other_ways"
+        ],
+        "title": "OptionsResponse"
+      },
+      "OtherWayOut": {
+        "properties": {
+          "route_id": {
+            "type": "string",
+            "title": "Route Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unavailable": {
+            "type": "boolean",
+            "title": "Unavailable"
+          },
+          "later_by_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Later By Minutes"
+          },
+          "option": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "corridor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorridorOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "route_id",
+          "label",
+          "unavailable",
+          "later_by_minutes",
+          "option",
+          "corridor"
+        ],
+        "title": "OtherWayOut"
+      },
+      "RouteOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/LegOut"
+            },
+            "type": "array",
+            "title": "Legs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "legs"
+        ],
+        "title": "RouteOut"
+      },
+      "SampleOut": {
+        "properties": {
+          "delay_minutes": {
+            "type": "integer",
+            "title": "Delay Minutes"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "actual",
+              "forecast"
+            ],
+            "title": "Kind"
+          },
+          "due": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due"
+          }
+        },
+        "type": "object",
+        "required": [
+          "delay_minutes",
+          "kind",
+          "due"
+        ],
+        "title": "SampleOut"
+      },
+      "SegmentOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "walk",
+              "train",
+              "change"
+            ],
+            "title": "Kind"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "delay_minutes": {
+            "type": "integer",
+            "title": "Delay Minutes",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "start",
+          "end"
+        ],
+        "title": "SegmentOut"
+      },
+      "StopOut": {
+        "properties": {
+          "crs": {
+            "type": "string",
+            "title": "Crs"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "scheduled": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled"
+          },
+          "expected": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expected"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "crs",
+          "name",
+          "scheduled",
+          "expected",
+          "passed"
+        ],
+        "title": "StopOut"
+      },
+      "TripOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "start_point": {
+            "type": "string",
+            "title": "Start Point"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteOut"
+            },
+            "type": "array",
+            "title": "Routes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "start_point",
+          "routes"
+        ],
+        "title": "TripOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

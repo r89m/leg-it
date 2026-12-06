@@ -1,0 +1,130 @@
+:host {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.leg {
+  flex: 1 1 auto;
+}
+
+.reading {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  /* A little bigger than it looks, so a thumb can hit it, without covering the line above when it wraps. */
+  margin: -5px -6px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+  -webkit-tap-highlight-color: transparent;
+}
+.reading:focus-visible {
+  outline: 2px solid var(--train);
+}
+.reading[aria-expanded='true'] {
+  background: var(--bg);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.dot {
+  flex: none;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: currentColor;
+}
+.dot.forecast {
+  background: transparent;
+  border-style: dotted;
+}
+.good {
+  color: var(--go);
+}
+.slow {
+  color: var(--warn);
+}
+.bad {
+  color: var(--stop);
+}
+.typical {
+  font-weight: 700;
+}
+
+.panel {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(100%, 290px);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+  color: var(--ink);
+  scroll-margin: 12px;
+}
+.panel.above {
+  top: auto;
+  bottom: calc(100% + 10px);
+}
+.panel p {
+  margin: 0;
+}
+.heading {
+  font-weight: 800;
+}
+.trains {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.trains li {
+  display: grid;
+  grid-template-columns: 9px 5.2em 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.due {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.how {
+  font-weight: 600;
+}
+.note {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.panel .key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}

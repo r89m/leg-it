@@ -1,0 +1,26 @@
+# Production: two containers. Only web publishes a port; point Nginx Proxy Manager at it.
+#
+#   docker compose pull && docker compose up -d
+#
+# `docker compose build` builds the same images from this checkout, for trying them locally.
+services:
+  api:
+    image: ghcr.io/r89m/leg-it-api:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      FEED: ${FEED:-fake}
+      FAKE_SCENARIO: ${FAKE_SCENARIO:-normal}
+      TZ: ${TZ:-Europe/London}
+
+  web:
+    image: ghcr.io/r89m/leg-it-web:${IMAGE_TAG:-latest}
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8080}:80"

@@ -1,0 +1,53 @@
+<span class="leg">{{ corridor().origin_name }} to {{ corridor().to_name }}</span>
+
+<button
+  type="button"
+  class="reading"
+  [attr.aria-label]="description()"
+  [attr.aria-expanded]="shown()"
+  [attr.aria-controls]="panelId"
+  (click)="toggle()"
+>
+  <span class="dots">
+    @for (sample of corridor().samples; track $index) {
+      <span class="dot" [class]="[sample.kind, grade(sample.delay_minutes)]"></span>
+    }
+  </span>
+  <span class="typical" [class]="grade(corridor().typical_delay_minutes)">{{ typical() }}</span>
+</button>
+
+@if (shown()) {
+  <div class="panel" #panel [id]="panelId" [class.above]="above()">
+    <p class="heading">Trains into {{ corridor().to_name }}</p>
+
+    @if (rows().length > 0) {
+      <ol class="trains">
+        @for (row of rows(); track $index) {
+          <li>
+            <span class="dot" [class]="[row.kind, row.grade]"></span>
+            <span class="due">due {{ row.due }}</span>
+            <span class="how" [class]="row.grade">{{ row.how }}</span>
+          </li>
+        }
+      </ol>
+      <p class="note">
+        <strong [class]="grade(corridor().typical_delay_minutes)">{{
+          corridor().typical_delay_minutes === 0
+            ? 'Typically on time.'
+            : 'Typically ' + corridor().typical_delay_minutes + ' min late.'
+        }}</strong>
+        That is the middle of the trains above. Your train on this leg is planned to be at least
+        that late.
+      </p>
+      <p class="key">
+        <span><span class="dot actual"></span> arrived</span>
+        <span><span class="dot forecast"></span> still to come</span>
+        <span><span class="dot actual good"></span> under 2 min late</span>
+        <span><span class="dot actual slow"></span> 2 to 4</span>
+        <span><span class="dot actual bad"></span> 5 or more</span>
+      </p>
+    } @else {
+      <p class="note">No trains on this leg just now.</p>
+    }
+  </div>
+}

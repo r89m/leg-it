@@ -1,0 +1,93 @@
+<main class="page">
+  <header class="top">
+    <h1 class="brand">Leg It</h1>
+    @if (snapshot(); as snapshot) {
+      <app-updated-stamp
+        [receivedAt]="snapshot.receivedAt"
+        [failed]="poller.failed()"
+        [stale]="snapshot.data.stale"
+      />
+    }
+  </header>
+
+  @if (data(); as data) {
+    <p class="where">From {{ data.start_point }}</p>
+
+    @if (rows().length > 0) {
+      <div class="axis" aria-hidden="true">
+        @for (tick of ticks(); track tick.label) {
+          <span [style.left.%]="tick.x">{{ tick.label }}</span>
+        }
+      </div>
+      <ol class="options">
+        @for (option of rows(); track option.id) {
+          <li><app-option-row [option]="option" [axis]="data.axis" [now]="now()" /></li>
+        }
+      </ol>
+    } @else {
+      <p class="notice">No trains to take in the next hour and a half.</p>
+    }
+
+    @if (hidden() > 0) {
+      <button class="plain-button show-all" type="button" (click)="showAll.set(!showAll())">
+        {{ showAll() ? 'Show fewer' : 'Show all ' + (rows().length + hidden()) }}
+      </button>
+    }
+
+    @if (data.other_ways.length > 0) {
+      <section class="other">
+        <h2>Other ways home</h2>
+        <ul>
+          @for (way of data.other_ways; track way.route_id) {
+            <li>
+              @if (way.option; as option) {
+                <a
+                  class="way"
+                  [routerLink]="['/journey', option.route_id, option.train]"
+                  queryParamsHandling="preserve"
+                  (click)="pin(way)"
+                >
+                  <span class="label">{{ way.label }}</span>
+                  <span class="difference">{{ difference(way) }}</span>
+                  <span class="detail">
+                    {{ time(option.expected_departure) }} {{ option.first_station_name }} →
+                    {{ time(option.expected_arrival) }} {{ option.destination_name }}
+                  </span>
+                </a>
+              } @else {
+                <div class="way">
+                  <span class="label">{{ way.label }}</span>
+                  <span class="difference">{{
+                    way.unavailable ? 'no data' : 'nothing to catch'
+                  }}</span>
+                </div>
+              }
+              @if (way.corridor; as corridor) {
+                <app-corridor-strip [corridor]="corridor" />
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (data.fake) {
+      <footer class="demo">
+        <strong>Made-up trains.</strong> The live feed is not connected yet. Try a day:
+        @for (name of scenarios; track name) {
+          <a
+            routerLink="."
+            [queryParams]="{ scenario: name }"
+            queryParamsHandling="merge"
+            [class.current]="name === scenario()"
+            >{{ name }}</a
+          >
+        }
+      </footer>
+    }
+  } @else if (poller.failed()) {
+    <p class="notice">Can't reach Leg It. Trying again shortly.</p>
+  } @else {
+    <p class="notice pulse">Finding trains…</p>
+  }
+</main>

@@ -1,0 +1,155 @@
+<main class="page">
+  <header class="top">
+    <a
+      class="brand"
+      routerLink="/"
+      queryParamsHandling="preserve"
+      (click)="unpin(); $event.preventDefault()"
+      >Leg It</a
+    >
+    @if (snapshot(); as snapshot) {
+      <app-updated-stamp
+        [receivedAt]="snapshot.receivedAt"
+        [failed]="poller.failed() && !notFound()"
+        [stale]="snapshot.data.stale"
+      />
+    }
+  </header>
+
+  @if (journey(); as journey) {
+    <article class="card" [class]="journey.phase">
+      <p class="route">{{ journey.label }}</p>
+
+      @switch (journey.phase) {
+        @case ('before') {
+          @if (leaveIn(); as minutes) {
+            @if (minutes > 1) {
+              <h2 class="headline go">Leave in {{ minutes }} min</h2>
+            } @else if (minutes >= 0) {
+              <h2 class="headline stop pulse">Go now</h2>
+            } @else {
+              <h2 class="headline muted">Should have left {{ -minutes }} min ago</h2>
+            }
+          } @else if (leaveIn() === 0) {
+            <h2 class="headline stop pulse">Go now</h2>
+          } @else {
+            <h2 class="headline muted">
+              No train from {{ journey.first_station_name }} makes it now
+            </h2>
+          }
+        }
+        @case ('on_train') {
+          <h2 class="headline">On the train · {{ arrivesIn() }} min to go</h2>
+        }
+        @case ('arrived') {
+          <h2 class="headline go">Arrived</h2>
+        }
+        @case ('cancelled') {
+          <h2 class="headline stop">This train is cancelled</h2>
+        }
+      }
+
+      <div class="arrival">
+        <div>
+          <span class="caption">{{ journey.phase === 'arrived' ? 'Arrived' : 'Arrives' }}</span>
+          <span class="station">{{ journey.destination_name }}</span>
+        </div>
+        <div class="when">
+          @if (
+            journey.phase !== 'cancelled' &&
+            different(journey.expected_arrival, journey.scheduled_arrival)
+          ) {
+            <span class="struck">{{ time(journey.scheduled_arrival) }}</span>
+          }
+          <span class="time" [class.struck]="journey.phase === 'cancelled'">{{
+            time(
+              journey.phase === 'cancelled' ? journey.scheduled_arrival : journey.expected_arrival
+            )
+          }}</span>
+          <span class="pill" [class]="journey.status">{{ status() }}</span>
+        </div>
+      </div>
+
+      @if (journey.phase === 'before' && journey.changes > 0) {
+        <section class="feeders">
+          <h3>From {{ journey.first_station_name }}, any of these still makes it</h3>
+          @if (journey.feeders.length > 0) {
+            <ul>
+              @if (earlierFeeders() > 0) {
+                <li class="earlier">any earlier train</li>
+              }
+              @for (feeder of feeders(); track feeder.train) {
+                <li [class]="feeder.role">
+                  <span class="time">{{ time(feeder.expected_departure) }}</span>
+                  @if (feeder.role === 'planned') {
+                    <span class="tag">planned</span>
+                  } @else if (feeder.role === 'spare') {
+                    <span class="tag">last</span>
+                  }
+                  @if (feeder.platform) {
+                    <span class="platform">plat {{ feeder.platform }}</span>
+                  }
+                </li>
+              }
+            </ul>
+            @if (journey.no_spare) {
+              <p class="warning">No spare: this is the last one that works.</p>
+            }
+          } @else {
+            <p class="warning">None left. If you are already on your way, carry on.</p>
+          }
+          @if (journey.corridor; as corridor) {
+            <app-corridor-strip [corridor]="corridor" />
+          }
+        </section>
+      }
+
+      @if (journey.phase !== 'cancelled') {
+        <section class="train">
+          <h3>
+            {{ time(journey.scheduled_departure) }} from {{ journey.board_station_name }}
+            @if (journey.platform) {
+              · platform {{ journey.platform }}
+            }
+          </h3>
+          <ol class="stops">
+            @for (stop of journey.stops; track stop.crs) {
+              <li [class.passed]="stop.passed">
+                <span class="dot"></span>
+                <span class="name">{{ stop.name }}</span>
+                @if (different(stop.expected, stop.scheduled)) {
+                  <span class="struck">{{ time(stop.scheduled) }}</span>
+                }
+                <span class="time">{{ time(stop.expected) }}</span>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </article>
+
+    <div class="actions">
+      <button class="plain-button" type="button" (click)="unpin()">
+        {{ mine() ? 'Unpin and see all trains' : 'See all trains' }}
+      </button>
+      @if (journey.phase !== 'cancelled') {
+        <button class="plain-button" type="button" (click)="share()">
+          {{ copied() ? 'Link copied' : 'Share' }}
+        </button>
+      }
+    </div>
+
+    @if (journey.fake) {
+      <p class="demo"><strong>Made-up trains.</strong> The live feed is not connected yet.</p>
+    }
+  } @else if (notFound()) {
+    <p class="notice">This train can't be found. It may have finished its run.</p>
+    <div class="actions">
+      <button class="plain-button" type="button" (click)="unpin()">See all trains</button>
+    </div>
+  } @else if (poller.failed()) {
+    <p class="notice">Can't reach Leg It. Trying again shortly.</p>
+  } @else {
+    <p class="notice pulse">Finding your train…</p>
+  }
+</main>

@@ -1,0 +1,62 @@
+# Development: the working tree with hot reload, on the made-up train feed.
+#
+#   devserver up                                    https://web-<worktree>.leg-it.dev.localhost
+#   docker compose -f compose.dev.yaml up --build   http://localhost:4200 (WEB_PORT)
+#
+# Nothing here is specific to devserver. It gives a service with `ports:` an address and waits on the
+# healthchecks; without it the published port is used.
+name: leg-it
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command:
+      ["uvicorn", "legit.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src"]
+    environment:
+      FEED: ${FEED:-fake}
+      FAKE_SCENARIO: ${FAKE_SCENARIO:-normal}
+      TZ: ${TZ:-Europe/London}
+      # File events do not always cross from macOS into the container; polling always works.
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./backend/src:/app/src:ro
+      - ./config:/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+  web:
+    image: node:lts-alpine
+    working_dir: /app
+    # node_modules is a volume of its own: the ones on a Mac hold macOS binaries.
+    command: ["sh", "-c", "npm install --no-audit --no-fund && npx ng serve --host 0.0.0.0 --port 4200 --poll 1000"]
+    environment:
+      API_URL: http://api:8000
+      NG_CLI_ANALYTICS: "false"
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-4200}:4200"
+    volumes:
+      - ./frontend:/app
+      - web_node_modules:/app/node_modules
+      - web_angular_cache:/app/.angular
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4200/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # The first start installs node_modules into the volume.
+      start_period: 300s
+      start_interval: 2s
+
+volumes:
+  web_node_modules:
+  web_angular_cache:
